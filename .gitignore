@@ -1,0 +1,5 @@
+# build outputs
+dist
+
+# Node dependencies
+node_modules
