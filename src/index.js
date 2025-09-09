@@ -1,5 +1,4 @@
-import { reactive } from "./reactive"
-
-const obj = reactive({a:1,b:2})
-obj.a
-obj.b = 1
+import { reactive } from "vue";
+const obj = {a:1}
+const a = reactive(obj)
+console.log(a[Symbol.hasInstance] instanceof Proxy)
