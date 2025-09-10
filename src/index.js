@@ -10,4 +10,6 @@ const state = reactive({
 })
 state.func
 state.a++
+state.func
+state.func
 console.log(state.func)
