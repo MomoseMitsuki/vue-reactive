@@ -4,7 +4,7 @@ import { handlers } from "./handlers"
 const targetMap = new WeakMap()
 export function reactive(target){
     if(!isObject(target)){
-        console.log("[Vue warn] value cannot be made reactive: 1")
+        console.log(`[Vue warn] value cannot be made reactive: ${target}`)
         return target
     }
     if(targetMap.has(target)){

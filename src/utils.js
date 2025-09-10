@@ -1,5 +1,5 @@
 export function isObject(value){
-    return typeof value === "Object" && value !== null
+    return typeof value === "object" && value !== null
 }
 
 export function hasChanged(oldValue,newValue){

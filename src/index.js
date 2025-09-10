@@ -1,4 +1,13 @@
 import { reactive } from "vue";
-const obj = {a:1}
-const a = reactive(obj)
-console.log(a[Symbol.hasInstance] instanceof Proxy)
+
+const state = reactive({
+    a:1,
+    b:2,
+    get func(){
+        console.log(this.a)
+        return this.a + this.b
+    }
+})
+state.func
+state.a++
+console.log(state.func)
