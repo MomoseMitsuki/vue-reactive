@@ -1,15 +1,13 @@
+import { effect } from "./effect";
+import { ref } from "./ref"
+import { computed } from "./computed";
 import { reactive } from "vue";
-
 const state = reactive({
-    a:1,
-    b:2,
-    get func(){
-        console.log(this.a)
-        return this.a + this.b
-    }
+    a:1,b:2
 })
-state.func
-state.a++
-state.func
-state.func
-console.log(state.func)
+effect(()=> {
+    console.log('effect',state.value)
+})
+const sum = {
+    
+}
