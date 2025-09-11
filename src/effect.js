@@ -1,10 +1,11 @@
 // 数据和函数处理对应关系
-import { TrackOpTypes,TriggerOpTypes } from "./operations"
+import { TriggerOpTypes,TrackOpTypes } from "./operations"
 const targetMap = new WeakMap()
 const ITERATE_KEY = Symbol('iterate')
 let activeEffect = void 0
 const effectStack = []     // 如果函数是effect嵌套,则会丢失外层函数,我们用 栈 来模拟函数执行栈
 let shouldTrack = true
+
 export function pauseTracking(){
     shouldTrack = false
 }
@@ -19,6 +20,7 @@ export function effect(fn,options = {}){
         try {
             activeEffect = effectFn
             effectStack.push(effectFn)
+            cleanup(effectFn)
             return fn()
         } finally {
             effectStack.pop()
@@ -56,21 +58,15 @@ export function track(target,type,key){
         typeMap = new Map()
         propMap.set(key,typeMap)
     }
-    let depSet = typeMap.get(key)
+    let depSet = typeMap.get(type)
     if(!depSet){
         depSet = new Set()
-        typeMap.set(key,depSet)
+        typeMap.set(type,depSet)
     }
     if(!depSet.has(activeEffect)){
         depSet.add(activeEffect)
         activeEffect.deps.push(depSet)
     }
-    console.log(activeEffect)
-    if(type === TrackOpTypes.ITERATE){
-        console.log(`【${type}】`)
-        return
-    }
-    console.log(`【${type}】:`,key)
 }
 // 派发更新
 export function trigger(target,type,key){
@@ -83,7 +79,7 @@ export function trigger(target,type,key){
             continue    // 不能进行依赖收集和派发更新同一个函数(state.a++导致effectStack溢出)
         }
         if(effectFn.options.scheduler){
-            effectFn.options.scheduler(effect)
+            effectFn.options.scheduler(effectFn)
         } else {
             effectFn()
         }
@@ -94,7 +90,7 @@ function getEffectFns(target,type,key){
     const propMap = targetMap.get(target)
     if(!propMap)  return
     const keys = [key]
-    if(type === TriggerOpTypes.ADD && type === TriggerOpTypes.DELETE){
+    if(type === TriggerOpTypes.ADD || type === TriggerOpTypes.DELETE){
         keys.push(ITERATE_KEY)
     }
     const effectFns = new Set()
