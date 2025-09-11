@@ -1,6 +1,5 @@
 // 数据和函数处理对应关系
-import { TriggerOpTypes } from "vue"
-import { TrackOpTypes } from "./operations"
+import { TrackOpTypes,TriggerOpTypes } from "./operations"
 const targetMap = new WeakMap()
 const ITERATE_KEY = Symbol('iterate')
 let activeEffect = void 0
@@ -14,7 +13,7 @@ export function resumeTracking(){
     shouldTrack = true
 }
 
-export function effect(fn,options){
+export function effect(fn,options = {}){
     const { lazy = false } = options
     const effectFn = () => {
         try {
@@ -76,6 +75,9 @@ export function track(target,type,key){
 // 派发更新
 export function trigger(target,type,key){
     const effectFns = getEffectFns(target,type,key)
+    if(!effectFns){
+        return
+    }
     for(const effectFn of effectFns){
         if(effectFn === activeEffect){
             continue    // 不能进行依赖收集和派发更新同一个函数(state.a++导致effectStack溢出)
